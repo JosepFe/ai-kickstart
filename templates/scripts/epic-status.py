@@ -4,7 +4,8 @@
 Usage (from the repo root):
   python3 scripts/epic-status.py                 check every epic, exit 1 on any mismatch
   python3 scripts/epic-status.py --write         fix the Status columns and feature/epic status
-  python3 scripts/epic-status.py --summary E01   mechanical part of the epic QA pass (markdown)
+  python3 scripts/epic-status.py --summary E01   mechanical part of the epic QA pass (markdown),
+                                                 including tests named in reports that are not in the repo
 
 Only the standard library. Works on English or Spanish headings.
 """
@@ -19,6 +20,11 @@ STATUS_COLS = {"status", "estado"}
 NONE_VALUES = {"", "none", "ninguno", "ninguna", "-", "—"}
 FLAG = re.compile(r"NOT RUN|NOT VERIFIED")
 STORY_STATUSES = {"todo", "in-progress", "done", "deferred"}
+# Story sections whose tests must exist once it is done: the planned tests table and the report
+TEST_SECTIONS = re.compile(r"^##\s+(Tests|Pruebas|Report|Informe)\b.*$", re.M | re.I)
+# A test named there: `path/to/file.spec.ts` or `path/to/file::test name`
+TEST_REF = re.compile(r"`([\w@./-]+\.(?:ts|tsx|js|jsx|mjs|cjs|py|cs|fs|go|rs|java|kt|swift|rb|php|sh|dart|vue|svelte))(?:::([^`]+))?`")
+TESTISH = re.compile(r"^[^.].*(test|spec)", re.I)
 
 
 def front(text):
@@ -168,6 +174,57 @@ def section_rows(lines, first_cells):
             yield [cells(lines[r]) for r in rows]
 
 
+def test_sections(text):
+    """(tests table text, report text) of a story; Spanish headings too."""
+    out = {"tests": [], "report": []}
+    for m in TEST_SECTIONS.finditer(text):
+        rest = text[m.end():]
+        nxt = re.search(r"^##\s", rest, re.M)
+        kind = "tests" if m.group(1).lower() in ("tests", "pruebas") else "report"
+        out[kind].append(rest[: nxt.start()] if nxt else rest)
+    return "\n".join(out["tests"]), "\n".join(out["report"])
+
+
+def repo_files():
+    try:
+        out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], capture_output=True, text=True)
+        if out.returncode == 0:
+            return out.stdout.splitlines()
+    except OSError:
+        pass
+    return [str(p) for p in Path(".").rglob("*") if p.is_file() and ".git" not in p.parts]
+
+
+def resolve(path, files):
+    """Files the reference may mean: the exact path, or one ending in it (`test_x.py`, `tests/X.cs` under `backend/`)."""
+    if Path(path).is_file():
+        return [Path(path)]
+    return [Path(f) for f in files if f.endswith("/" + path.lstrip("./"))]
+
+
+def test_refs(stories):
+    """Tests named in the Tests table or the report of done stories that are not in the repo (03-execution §8)."""
+    lines, found, files = [], 0, repo_files()
+    for sid, v in stories.items():
+        if v["fm"].get("status") != "done":
+            continue
+        planned, report = test_sections(v["text"])
+        # every file in the Tests table is a test (scripts too); in the report, only what looks like one
+        refs = [(p, n) for p, n in TEST_REF.findall(planned) if not Path(p).name.startswith(".")]
+        refs += [(p, n) for p, n in TEST_REF.findall(report) if n or TESTISH.search(Path(p).name)]
+        if not refs:
+            lines.append(f"- **{sid} names no test** in `## Tests` or `## Report` (expected `` `path::test name` ``)")
+        for path, name in dict.fromkeys(refs):
+            candidates = resolve(path, files)
+            if not candidates:
+                lines.append(f"- **{sid}: `{path}` not found**")
+            elif name and not any(name.strip().strip("'\"") in f.read_text(encoding="utf-8", errors="replace") for f in candidates):
+                lines.append(f"- **{sid}: `{name.strip()}` not found in `{path}`**")
+            else:
+                found += 1
+    return lines, found
+
+
 def summary(epic_id):
     matches = [p for p in EPICS.glob(f"{epic_id}*") if p.is_dir()]
     if not matches:
@@ -212,6 +269,11 @@ def summary(epic_id):
             text = " | ".join(row)
             if kind == "Q" or (kind == "D" and "proposed" in text.lower()) or (kind == "D" and "propuesta" in text.lower()):
                 out.append(f"- {text}")
+    missing, found = test_refs(stories)
+    out += ["", "## Tests named in reports", ""]
+    out += missing or [f"- all {found} found in the repo"]
+    if missing:
+        out.append(f"- {found} found; the ones above are blockers: fix the report or the test before closing")
     out += ["", "## NOT RUN / NOT VERIFIED", ""]
     for name, text in [("EPIC.md", epic_text)] + [(s, v["text"]) for s, v in stories.items()]:
         out += [f"- {name}: {l.strip()}" for l in text.splitlines() if FLAG.search(l)]
