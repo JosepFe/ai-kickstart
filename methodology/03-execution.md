@@ -1,7 +1,7 @@
 ---
 type: reference
 title: "AI Kickstart — Execution"
-description: "How to implement an epic with Claude Code: story loop, parallel waves with worktrees, two-level gates, medium parity, security (gitleaks, check-sensitive, dependencies, security-audit), when to stop, report and git"
+description: "How to implement an epic with Claude Code: story loop with tests first and story kinds (feature, bug, change, refactor), parallel waves with worktrees, four-level gates, medium parity, security (gitleaks, check-sensitive, dependencies, security-audit), when to stop, report and git"
 tags: [ai-kickstart, execution, playbook, claude-code, qa, security]
 timestamp: 2026-11-10T18:00:00Z
 status: active
@@ -20,13 +20,45 @@ status: active
 
 ## 2. Story loop
 
-1. **Ready**: dependencies done, testable criteria, screens exist in the prototype. If not, stop and ask.
+1. **Ready**: dependencies done, testable criteria, screens exist in the prototype, and an `### Impact` section if the story creates a migration, touches auth or changes a public API (§2.2). If not, stop and ask.
 2. **Read** the story, its FEATURE, the EPIC (decisions, assumptions, questions) and the architecture of what it touches; open the prototype screen.
-3. **Implement** only what the story asks (and everything the prototype screen shows for it).
-4. **Test audit**: `git diff --name-only` + new files; every change has its test, written **before** the gates.
-5. **Story-level gates** (§4) in order; on failure, fix and rerun from the failing one, then all.
-6. **Review**: no per-story review. The epic's QA pass ([run-epic](../skills/run-epic/SKILL.md) step 6) reads the story reports. Run `qa-reviewer` on a single story only when it touches auth, personal data, crypto or external input, with a self-contained prompt (story, files, gates already run with their log). Max 3 rounds.
-7. **Report** (§8), written into the story's `## Report`, and **local commit** with files staged by name (the gitleaks hook runs by itself). In the same commit: the story `status` and `finished`, and `scripts/epic-status.py --write` for the FEATURE and EPIC tables ([02-templates](02-templates.md), "Status"). `started` is set when the loop starts.
+3. **Tests first**: the tests for the story's criteria (and the parity spec of its screens, §5) are written and run **before the code**, and must fail for the expected reason (the screen or endpoint does not exist yet, the bug shows). A test that already passes proves nothing: fix the test, not the code. What comes first depends on the story's kind (§2.1).
+4. **Implement** only what the story asks (and everything the prototype screen shows for it), until those tests pass.
+5. **Test audit**: `git diff --name-only` + new files; every change has its test. With `### Impact`, compare the diff with it; drift goes into the report.
+6. **Story-level gates** (§4) in order; on failure, fix and rerun from the failing one, then all.
+7. **Review**: no per-story review. The epic's QA pass ([run-epic](../skills/run-epic/SKILL.md) step 6) reads the story reports. Run `qa-reviewer` on a single story only when it touches auth, personal data, crypto or external input, with a mid-tier model and a self-contained prompt (story, files, gates already run with their log). Max 3 rounds.
+8. **Report** (§8), written into the story's `## Report`, and **local commit** with files staged by name (the gitleaks hook runs by itself). In the same commit: the story `status` and `finished`, and `scripts/epic-status.py --write` for the FEATURE and EPIC tables ([02-templates](02-templates.md), "Status"). `started` is set when the loop starts.
+
+Why tests first: the same kind of model writes the code and reviews it, and shares its blind spots. A test seen failing and then passing is evidence; a test written after the code tends to check what the code does, not what the criterion asks.
+
+### 2.1 Story kinds
+
+Every story has a `Kind` (default `feature`). The loop is the same; what changes is the first move of step 3:
+
+| Kind | When | First move (step 3) |
+|---|---|---|
+| `feature` | Something new | One test per criterion and the parity spec of its screens, all failing |
+| `bug` | Behaviour is wrong against the docs (a criterion, the prototype, an endpoint) | A **regression test** that reproduces the bug and fails; then the fix |
+| `change` | It works, but the desired behaviour changed | Change the prototype and the criteria first (with approval), then **update the existing tests** to the new behaviour and see them fail |
+| `refactor` | Behaviour stays, structure improves | Tests **green before touching anything**; no test changes their assertions; green after |
+
+**A bug or change with no story** (the user says "fix this", "change how X works"): `run-story` writes the story first, in a few lines (Given/When/Then with the steps to reproduce for a bug), and shows it:
+- If its feature belongs to an epic still in progress, it is a story of that epic.
+- Otherwise it goes to **`E00-maintenance`**: an epic that is never closed, created the first time it is needed (`EPIC.md` with only the story table and decisions; no waves and no epic close). Its stories run the story gates and the **feature gate** of the feature they touch, and the next release carries them.
+- If what the user calls a bug is in fact behaviour the docs define, it is a `change`: stop and ask, since it changes the contract.
+
+Size follows the change, not the ceremony: a one-line fix is an `S` story with one regression test; it still has its test, gates, report and commit.
+
+### 2.2 Impact (risky stories)
+
+A story that creates or changes a migration, touches authentication or authorization, or changes a public API (endpoint, message, file format) has an `### Impact` section in its technical notes before it is Ready ([02-templates](02-templates.md), US-NNN):
+
+- **Code**: entry points, callers and consumers affected (found with grep, not guessed from folder names).
+- **Data**: tables, columns, existing rows; whether the migration can be rolled back and how.
+- **Compatibility**: who keeps working during the deploy (the old frontend with the new API, an installed client).
+- **Rollback**: the command or steps; what is **irreversible** (dropped data, sent emails).
+
+At step 5 the diff is compared with it: anything the diff touches outside the impact, or that the impact listed and nobody touched, goes into the report. The epic DoD's migration item reads these sections.
 
 ## 3. Parallel waves
 
@@ -42,7 +74,7 @@ At the start of an epic (or a large feature), plan before implementing:
 5. **Integrate**: the orchestrator merges branches one by one into the epic branch, resolves conflicts and runs the **wave-merge gates** (§4). If something fails, it is fixed before the next wave. EPIC and FEATURE tables are never resolved by hand in a conflict: take either side and run `scripts/epic-status.py --write`. The wave report goes into the EPIC's `## Waves`. The QA pass runs once, at epic close.
 6. After the last wave, the **epic Definition of Done** ([02-templates](02-templates.md)).
 
-## 4. Gates (three levels)
+## 4. Gates (four levels)
 
 The exact commands live in the repo's `CLAUDE.md`, ideally in a `scripts/gates.sh <level>` script.
 
@@ -70,6 +102,7 @@ No pixel comparison: it checks that the app **has the same things** as the proto
 - A product question with no answer in the docs and no `A#` assumption.
 - The story is bigger than its size.
 - A dependency is not done.
+- What was asked as a bug is behaviour the docs define (it is a `change`, §2.1).
 - 3 review rounds fail on the same thing, or a gate fails for something unrelated to the story.
 - A visual is needed that the prototype does not have.
 - A merge conflict in a wave changes another story's behaviour.
@@ -97,9 +130,9 @@ Everything else: carry on, recording `A#` assumptions in the EPIC.
     && rm -rf ~/.claude/skills/security-audit && cp -r "$D"/security-audit-skill-*/skills/security-audit ~/.claude/skills/ \
     && mkdir -p ~/.config/ai-kickstart && echo "$SHA" > ~/.config/ai-kickstart/security-audit.pinned
   ```
-  **Check** (before using the skill, light or full): `test "$(cat ~/.config/ai-kickstart/security-audit.pinned 2>/dev/null)" = c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`. If it fails, the light review is reported as `NOT RUN` (with the install block shown to the user) and the full audit does not start. Upgrading means reviewing the new commit's diff, then changing the SHA here; never install `main` or `npx` without the SHA. Needs Node for its validators.
+  **Check** (before using the skill, light or full): `test "$(cat ~/.config/ai-kickstart/security-audit.pinned 2>/dev/null)" = c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`. If it fails, the light review still runs with the same prompt **without the skill** (reported as "light review without security-audit", with the install block shown to the user) and the full audit does not start. Whether the skill adds anything to the light review is measured, not assumed: eval `light-security-review-flags-missing-authz`, run with and without it ([evals/README](../evals/README.md)); if it adds nothing, the light review drops it. Upgrading means reviewing the new commit's diff, then changing the SHA here; never install `main` or `npx` without the SHA. Needs Node for its validators.
 - **Two modes**: *guidance* (questions or a focused review, writes no files) and *full audit* (six phases with many subagents: reconnaissance, hunters, critics, verifiers). A `quick` full audit of a small app took 16-17 agents and its whole token budget in minutes, so the full mode is never automatic.
-- **Light review at epic close** (guidance mode, run by `run-epic`): the diff from the epic's first commit to `HEAD`, read once by the orchestrator, no subagents, no files, about the cost of one story review. Prompt: *"Use the security-audit skill in guidance mode, no subagents and no files, to review this diff: `git diff <epic base>..HEAD`. Check: access control on every new or changed endpoint (who can call it, whose data it returns), input validation and injection (SQL, command, path, HTML), CSRF and `Origin` on state-changing requests, rate limits on expensive or public routes, secrets, tokens and personal data in code, logs and errors, new dependencies. List findings with `file:line`, severity and a fix; say what you did not check."* Findings become a fix story or a `D#`, like any other.
+- **Light review at epic close** (guidance mode, run by `run-epic`): the diff from the epic's first commit to `HEAD`, read once by the orchestrator, no subagents, no files, about the cost of one story review. Prompt (without the skill, drop its first words): *"Use the security-audit skill in guidance mode, no subagents and no files, to review this diff: `git diff <epic base>..HEAD`. Check: access control on every new or changed endpoint (who can call it, whose data it returns), input validation and injection (SQL, command, path, HTML), CSRF and `Origin` on state-changing requests, rate limits on expensive or public routes, secrets, tokens and personal data in code, logs and errors, new dependencies. List findings with `file:line`, severity and a fix; say what you did not check."* Findings become a fix story or a `D#`, like any other.
 - **Full audit, by hand**: the user pastes the prompt from `<Project>/Security/security-audit-prompt.md` in their personal notes (template: `templates/security-audit-prompt.md`, copied there by `new-project`). It fixes the profile (`quick` or `standard`; `deep` only for sensitive third-party data), the scope (whole repo or the diff since the last audit) and a **total agent budget**: the skill shows its plan and agent count first and never goes over it.
 - **Output**: outside the repo, in `~/security-audit-skill/<repo>/run-N/` (`REPORT.md`, `findings.json`…). It is cumulative: each run builds on the previous ones.
 - **Summary in your personal notes, never in the repo** (`<Project>/Security/YYYY-MM-DD-security-audit.md`, see [02-templates](02-templates.md)): date, commit, profile, cost, coverage, findings by severity with their status (fixed in `<hash>` / accepted as `D#`) and the `needs_validation` items. It describes weaknesses that may still be open and how the app is deployed, so it stays out of the repo even when the repo is private: once committed it lives on in git history.
@@ -113,12 +146,12 @@ Also: no secrets in the repo or the frontend; nothing installed system-wide with
 
 Reports are written in the repo, not only in the chat: the epic QA pass reads them from there.
 
-**Per story** (in the story's `## Report`): files changed · one line per gate (pass / fail / NOT RUN + reason) · parity per screen · criterion → test proving it · shared files touched · new decisions and assumptions · open questions. The commit hash is not written: `epic-status.py` takes it from git.
+**Per story** (in the story's `## Report`): files changed · one line per gate (pass / fail / NOT RUN + reason) · parity per screen · criterion → test proving it, named as `` `path/to/file::test name` `` (or just `` `path` `` for a whole spec file) and seen failing first (§2 step 3) · impact drift, if the story has `### Impact` · shared files touched · new decisions and assumptions · open questions. The commit hash is not written: `epic-status.py` takes it from git.
 
 **Per wave** (in the EPIC, `## Waves` → `### Wave N`): stories and branches merged, conflicts resolved · wave-merge gates · feature gate if one closed.
 
 **Epic QA pass** (at close, [run-epic](../skills/run-epic/SKILL.md) step 6):
-1. `python3 scripts/epic-status.py --summary E0N`: per feature, story status with start, end and commit, criteria C# without a finished story, `proposed` decisions, open questions, and every NOT RUN / NOT VERIFIED line. It costs no model.
+1. `python3 scripts/epic-status.py --summary E0N`: per feature, story status with start, end and commit, criteria C# without a finished story, `proposed` decisions, open questions, every NOT RUN / NOT VERIFIED line, and the tests named in the reports that are not in the repo (or a done story that names none): those are blockers, fixed before closing. It costs no model.
 2. `qa-reviewer` in epic mode, **only if** the summary says so (more than one wave, or a feature with non-functional requirements): one round, a small model (e.g. Haiku), it reads the summary, `EPIC.md`, each `FEATURE.md` and the reports, not the diff, and writes one section per feature. It only reports.
 3. Otherwise the summary is the QA, pasted into the epic report.
 
@@ -130,6 +163,7 @@ Reports are written in the repo, not only in the chat: the epic QA pass reads th
 - Never `git add -A` / `git add .`: files by name. Don't touch user work unrelated to the story.
 - In parallel: one branch per story (`story/E0N-US-NNN`) in its worktree; merged into the epic branch, worktrees removed after integrating.
 - Before every push, `check-sensitive`.
+- In a repo with `internal_docs/`, the plugin's `git-guard` hook enforces these rules instead of trusting the prose: it blocks `--no-verify`, `-c core.hooksPath=` and `git add -A` / `.` / `--all` / `-u`, and asks for confirmation before `git push`, creating a tag and `git config user.*`.
 
 ## 10. Releases
 

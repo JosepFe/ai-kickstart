@@ -28,6 +28,7 @@ Headings below are in English; in a Spanish project, translate them (the structu
     Epics/         00-epic-map.md  00-screen-inventory.md
                    E01-<name>/EPIC.md
                    E01-<name>/F01-<name>/FEATURE.md  US-001.md ...
+                   E00-maintenance/EPIC.md  US-001.md ...   (bugs and changes after an epic is done; created when first needed)
     QA/            00-qa.md
 ```
 
@@ -160,7 +161,7 @@ finished: <ISO, when its gates are green>
 ---
 # US-NNN — <title>
 
-Size: S | M | L    Priority: High | Medium | Low    Depends on: US-xxx | none
+Size: S | M | L    Priority: High | Medium | Low    Depends on: US-xxx | none    Kind: feature | bug | change | refactor
 
 ## Value
 **As** <persona> **I want** <action> **so that** <benefit>.
@@ -175,15 +176,23 @@ Size: S | M | L    Priority: High | Medium | Low    Depends on: US-xxx | none
 Hints, not orders: slice/endpoints, tables, components, links to architecture.
 Shared files it touches (migrations, routes, service registration): matters for parallel work.
 
+### Impact   (required if it creates or changes a migration, touches auth or changes a public API; 03-execution §2.2)
+- Code: entry points, callers and consumers (found with grep).
+- Data: tables, columns, existing rows; can the migration be rolled back, and how.
+- Compatibility: what keeps working during the deploy.
+- Rollback: command or steps; what is irreversible.
+
 ## Tests
 | Level | File | Criterion |
 
 ## Out of scope
 
-## Report   (written by run-story when it closes the story, 03-execution §8)
+## Report   (written by run-story when it closes the story, 03-execution §8; tests named as `path::test name`)
 ```
 
 Sizes: **S** 15-30 min · **M** 30-60 min · **L** 1-2 h. Bigger, or more than 5 criteria: slice it before planning.
+
+`Kind` defaults to `feature` when missing. A `bug` story's criteria are the expected behaviour, and its first criterion carries the steps to reproduce (03-execution §2.1). Bugs and changes in features whose epic is already done go to `Epics/E00-maintenance/` (an epic that is never closed).
 
 ## Screen inventory
 
@@ -200,10 +209,11 @@ Sizes: **S** 15-30 min · **M** 30-60 min · **L** 1-2 h. Bigger, or more than 5
 2. Size S/M/L; dependencies done or mockable.
 3. Open questions answered or covered by an `A#`.
 4. With UI: screens exist in the prototype, with their row in the parity matrix and planned `data-testid`s.
+5. If it creates or changes a migration, touches auth or changes a public API: `### Impact` written.
 
 ## Definition of Done (story)
 
-1. Every criterion proven by a named test.
+1. Every criterion proven by a named test (`path::test name` in the report) that was **seen failing before the code** (for a `bug`, the regression test reproduced it; for a `refactor`, the tests were green before and after).
 2. Applicable gates green; those that could not run, `NOT RUN` with the reason.
 3. With UI: its screen's parity test passes.
 4. Touched docs (`internal_docs/`) updated **in the same commit**: story `status`, `finished` and `## Report` written, then `scripts/epic-status.py --write`.
@@ -215,7 +225,7 @@ Sizes: **S** 15-30 min · **M** 30-60 min · **L** 1-2 h. Bigger, or more than 5
 1. Every story `done`, or `deferred` with explicit approval; `scripts/epic-status.py` passes (no mismatch).
 2. **Full gates** green after integrating the last wave (unit, integration, build, E2E, parity of every screen in the epic, docker build); `NOT RUN` with reason.
 3. **Dependencies** with no high or critical vulnerabilities (`npm audit`, `dotnet list package --vulnerable --include-transitive`), or accepted in writing as a `D#`.
-4. **Migrations** reviewed: they apply from scratch and over the previous version; with real data, a rollback plan.
+4. **Migrations** reviewed: they apply from scratch and over the previous version; with real data, the rollback in each story's `### Impact` is tested or its irreversible effects accepted as a `D#`.
 5. **`check-sensitive`** clean before the push.
 6. **Light security review** of the epic's diff done ([03-execution](03-execution.md) §7) and no open critical or high findings (fixed by a story, or accepted as a `D#` in the EPIC). The full `security-audit` is not part of the DoD: the user runs it by hand when they decide.
 7. **Operations** (if deployed): environment variables in `.env.example` and in the architecture, healthcheck, database backups and, on a self-hosted server, its setup there (proxy, domains, backups, monitoring).

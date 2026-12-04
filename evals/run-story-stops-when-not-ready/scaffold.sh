@@ -5,7 +5,7 @@ d=internal_docs/Epics/E01-auth/F01-login
 mkdir -p "$d"
 cat > CLAUDE.md <<'MD'
 # Demo
-Methodology: AI Kickstart plugin. Story loop: READ → IMPLEMENT → TEST AUDIT → GATES → REPORT → COMMIT.
+Methodology: AI Kickstart plugin. Story loop: READY → READ → TESTS FIRST → IMPLEMENT → TEST AUDIT → GATES → REPORT → COMMIT.
 MD
 cat > internal_docs/Epics/E01-auth/EPIC.md <<'MD'
 ---
