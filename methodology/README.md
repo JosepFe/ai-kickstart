@@ -16,7 +16,7 @@ status: active
 | Epics, features and stories written **once**, after the prototype | Before the prototype, only a map (paragraph + feature sketch) and the screen inventory |
 | One story per file, Given/When/Then, bound to its `#screen-` | Parity: E2E on **structure and copy** (no pixels) |
 | Short DoR / DoD (story and epic), SPIDR for slicing | Consistency: a short checklist |
-| 1 story = 1 iteration = 1 local commit, honest gates (`NOT RUN`) | Agents: `qa-reviewer` and, when it pays off, parallel implementers in waves |
+| 1 story = 1 iteration = 1 local commit, tests seen failing before the code, honest gates (`NOT RUN`); bugs and changes are stories too | Agents: `qa-reviewer` and, when it pays off, parallel implementers in waves |
 | Project docs **in the repo** (`internal_docs/`) | Anything personal or sensitive stays outside the repo |
 | Security: gitleaks on every commit, `check-sensitive` before pushing, a light `security-audit` review per epic, the full audit by hand | Default stack: Angular + .NET (Vertical Slice) + Postgres on Docker |
 | Stop and ask before cutting scope | No separate ADRs: they live in the decisions table |
@@ -28,7 +28,7 @@ status: active
 3. **Push**: `check-sensitive` before every push.
 4. **Deploy**: epic DoD ([02-templates](02-templates.md)), with the light security review. The full `security-audit` when you decide, from the prompt in your notes.
 
-For an existing app: `review-app` skill.
+For an existing app: `review-app` skill (adopt). To bring an AI Kickstart project up to the current method after a plugin update: `review-app` in align mode, one project per session, with the prompt in [04-prompts](04-prompts.md) §3.
 
 ## Notes
 
@@ -36,7 +36,8 @@ For an existing app: `review-app` skill.
 |---|---|
 | [01-methodology](01-methodology.md) | The 6 phases, what each produces and its check |
 | [02-templates](02-templates.md) | Repo / personal-notes structure, epic map, EPIC.md, FEATURE.md, US-NNN.md, inventory, story and epic DoR/DoD, SPIDR |
-| [03-execution](03-execution.md) | Story loop, parallel waves, two-level gates, medium parity, security, when to stop, report, git |
+| [03-execution](03-execution.md) | Story loop with tests first, story kinds (feature, bug, change, refactor) and impact, parallel waves, four-level gates, medium parity, security, when to stop, report, git |
 | [04-prompts](04-prompts.md) | Kickoff prompt and epic launch prompt |
-| [05-claude-md-template](05-claude-md-template.md) | Repo CLAUDE.md, `qa-reviewer` agent, `run-story` and `run-epic` skills, gitleaks hook |
+| [05-claude-md-template](05-claude-md-template.md) | Repo CLAUDE.md, and where the agent, skills, hooks and scripts live |
+| [07-upgrading](07-upgrading.md) | What an existing project changes for each method version; `review-app` align mode applies it |
 | [06-questionnaire-and-stack](06-questionnaire-and-stack.md) | Phase 1 questions and default stack |

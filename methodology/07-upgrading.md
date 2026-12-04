@@ -1,0 +1,47 @@
+---
+type: reference
+title: "AI Kickstart — Upgrading a project"
+description: "What an existing project must change for each version of the method, so that review-app in align mode brings every project to the same place"
+tags: [ai-kickstart, upgrade, alignment, maintenance]
+timestamp: 2026-12-04T00:00:00Z
+status: active
+---
+
+# Upgrading a project
+
+A project records the method version it follows in `internal_docs/README.md`'s frontmatter (`ai-kickstart: X.Y.Z`). `review-app` in **align mode** reads it, runs `scripts/kickstart-check.py` from the plugin, and applies every section below that is newer than the project's version, oldest first. A project without the key starts at the first section.
+
+Rules for every section:
+
+- **Docs and scaffold are fixed on the alignment branch; app code never is.** Anything that needs code or tests becomes a story ([03-execution](03-execution.md) §2.1): `Kind: bug`, `refactor` or `change` in `Epics/E00-maintenance/`, or a new feature or epic in the epic map, `proposed`, when it is bigger than a few stories.
+- **A deliberate deviation is kept, not "fixed"**: if `CLAUDE.md` or a `D#` records it (a prototype kept in personal notes, file names in Spanish), it stays, listed in the alignment report as an accepted deviation. A deviation nobody recorded is drift: fix it, or ask if it might be on purpose.
+- **Nothing project-specific is lost**: before replacing a section or removing a copy, move its project-specific lines into the project's `CLAUDE.md` (`Conventions`).
+- When this file gets a new section, the release that adds it is at least a minor version ([03-execution](03-execution.md) §10).
+
+## Baseline (projects with no `ai-kickstart:` key)
+
+What every project needs, whatever version it started on. `kickstart-check.py` IDs in brackets.
+
+| What | How |
+|---|---|
+| Untracked build output ignored [K00] | Add the folders to `.gitignore` (`.angular/`, `test-results/`, `.claude/worktrees/`…); ask about anything that is not clearly build output |
+| `scripts/epic-status.py` and `.githooks/pre-commit` equal to the plugin's templates [K02] | Copy them over (check first that the project's copy has no change of its own) |
+| gitleaks hook enabled [K03] | `git config core.hooksPath .githooks`, **with approval** |
+| `.env` ignored; `.env.example` if the app reads environment variables [K04] | Add them |
+| Release workflow if the app is deployed [K05] | A story to adopt `templates/workflows/release.yml` (it touches CI) |
+| `CLAUDE.md` with the sections of [05-claude-md-template](05-claude-md-template.md) [K07] | Add the missing ones, filled in from the repo |
+| `internal_docs/` structure of [02-templates](02-templates.md) [K10] | Missing documents written from the code and the existing docs, or the deviation recorded |
+| File names in English [K09] | `git mv` and fix the links, unless it is a recorded decision |
+| Frontmatter on every note (not release notes) [K11] | Add the missing keys; `timestamp` from `git log`, `description` one line from the content |
+| Relative links that resolve, no wikilinks [K12] | Fix or remove them |
+| Status tables agree with the stories [K13] | `python3 scripts/epic-status.py --write`; the rest by hand |
+
+## 1.8.0
+
+| What changed in the method | What changes in the project |
+|---|---|
+| Tests first, story kinds, `E00-maintenance`, tests named as `path::test name` | **[K08]** Replace the `Story loop` section of `CLAUDE.md` and the first line of `NEVER` with the template's, keeping project-specific rules. Older stories are not rewritten: `Kind` defaults to `feature`, and the old reports stay as they are [K15] |
+| Agent and skills are not copied into the repo: a project copy wins over the plugin's when called by its short name, so projects ran old versions without knowing | **[K06]** For each copy in `.claude/agents/` and `.claude/skills/` with a plugin name (`qa-reviewer`, `run-story`, `run-epic`…): compare it with the plugin's, move what is project-specific into `CLAUDE.md` (for example "parity at 393, 1024 and 1440 px"), then `git rm` the copy. A skill with a name of its own (`frontend-design`) stays |
+| `### Impact` for stories that create a migration, touch auth or change a public API | **[K16]** For each open (`todo` / `in-progress`) candidate: confirm from the code that it is really risky, then write its Impact (03-execution §2.2). Done stories are not touched |
+| The epic QA checks that the tests named in stories exist | **[K14]** For each done story whose `## Tests` or `## Report` names a file or test that is not in the repo: if it was renamed or merged, fix the reference (docs); if it was never written, one `Kind: bug` story per epic in `E00-maintenance` listing the missing tests |
+| `git-guard` hook, the light security review without `security-audit`, shorter launch prompt | Nothing in the project: they come with the plugin |

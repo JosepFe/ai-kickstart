@@ -80,9 +80,10 @@ grep -rhoE 'screen-[a-z0-9-]+' internal_docs/Epics/ | sort -u
 
 1. `QA/00-qa.md`: test pyramid (what each layer tests and what it doesn't), gates with command and pass criterion, medium parity ([03-execution](03-execution.md) §5), test data, security ([03-execution](03-execution.md) §7).
 2. Repo: `CLAUDE.md` ([05-claude-md-template](05-claude-md-template.md)), folder structure, `docker-compose.yml`, `.env.example`, configs, **pre-commit hook with gitleaks** and `.gitignore` with `.env`. **No stories implemented.**
-3. `internal_docs/README.md`: project index (links, epic table with verified story counts, roadmap, open questions). In personal notes, only a short note linking to the repo.
+3. `internal_docs/README.md`: project index (links, epic table with verified story counts, roadmap, open questions), with `ai-kickstart: <plugin version>` in its frontmatter: the method version the project follows, which `review-app` in align mode upgrades from ([07-upgrading](07-upgrading.md)). In personal notes, only a short note linking to the repo.
 4. Consistency check (short list):
    - [ ] Stories per epic = index table = epic map.
+   - [ ] `python3 <plugin>/scripts/kickstart-check.py` from the repo root: every row `ok` (or explained).
    - [ ] Prototype screens = screens referenced by stories.
    - [ ] Every internal link points to a file that exists (relative markdown links, no wikilinks).
    - [ ] Frontmatter (`type`, `title`, `description`, `tags`, `timestamp`, `status`) on every note.

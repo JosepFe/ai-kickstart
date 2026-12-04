@@ -26,6 +26,7 @@ The security review (light at every epic close, full when you decide) uses the C
 ```
 new project
 review the app <repo>
+align <repo> with AI Kickstart (an existing Kickstart project, up to the current method)
 implement epic E01            (or: implement epic E02 in parallel)
 check sensitive
 ```
@@ -37,14 +38,16 @@ Skills also understand requests in Spanish.
 | Name | Type | What it does |
 |---|---|---|
 | `new-project` | skill | The six definition phases: language, questionnaire, architecture, epic map, prototype, epics and scaffold |
-| `review-app` | skill | Applies the method to an existing app on a `chore/ai-kickstart` branch |
-| `run-story` | skill | Implements one story end to end: read, implement, test audit, gates, report, local commit |
+| `review-app` | skill | Applies the method to an existing app on a `chore/ai-kickstart` branch (adopt), or brings a Kickstart project up to the current method (align): fixes docs and scaffold, removes stale copies, turns what needs code into stories |
+| `kickstart-check.py` | script | Read-only: how far a project is from the current method, the same checklist for every project (`scripts/`, run from the plugin) |
+| `run-story` | skill | Implements one story end to end: read, tests first (seen failing), implement, test audit, gates, report, local commit. Bugs, changes and refactors too, as a story of that kind |
 | `run-epic` | skill | Implements an epic in series or parallel waves, then closes it with its Definition of Done |
 | `check-sensitive` | skill | Secrets and sensitive data in what is about to be pushed |
 | `qa-reviewer` | agent | Independent, read-only review. At epic close it checks the feature criteria against the stories |
-| `pre-commit` | hook | gitleaks on every commit (`templates/githooks/`, copied by `new-project`) |
+| `git-guard` | Claude Code hook | In repos with `internal_docs/`: blocks `--no-verify` and `git add -A`/`.`, asks before `git push`, tags and git identity changes (`hooks/`, active while the plugin is installed; off with `AI_KICKSTART_GIT_GUARD=off`) |
+| `pre-commit` | git hook | gitleaks on every commit (`templates/githooks/`, copied by `new-project`) |
 | `release.yml` | workflow | a `vX.Y.Z` tag names the CI images with the version and creates the release; on a self-hosted server that follows releases, it is the deploy (`templates/workflows/`, copied by `new-project`) |
-| `epic-status.py` | script | story status → EPIC/FEATURE tables, and the mechanical part of the epic QA (`templates/scripts/`, copied by `new-project`) |
+| `epic-status.py` | script | story status → EPIC/FEATURE tables, and the mechanical part of the epic QA, including tests named in stories that are not in the repo (`templates/scripts/`, copied by `new-project`) |
 | `methodology/` | docs | The full method: phases, templates, execution rules, prompts, questionnaire and stack |
 
 Each story is one Given/When/Then file bound to its prototype screens. Each epic records decisions `D#`, assumptions `A#`, risks `R#` and open questions `Q#`.
@@ -56,7 +59,7 @@ Each story is one Given/When/Then file bound to its prototype screens. Each epic
 | Every commit | gitleaks hook blocks secrets |
 | Before every push | `check-sensitive`: real personal data, private domains, internal IPs, personal paths, private notes |
 | Closing an epic | dependency audit (`npm audit`, `dotnet list package --vulnerable`) |
-| Closing an epic | light security review: `security-audit` in guidance mode over the epic's diff, no subagents; fixes become stories or accepted risks `D#` |
+| Closing an epic | light security review over the epic's diff, one pass, no subagents: `security-audit` in guidance mode, or the same prompt without it if it is not installed; fixes become stories or accepted risks `D#` |
 | When you decide | full `security-audit` (expensive: many agents), from the prompt in `templates/security-audit-prompt.md` copied to your notes, with an agent budget; its summary goes to your personal notes, not the repo |
 
 ## Privacy
@@ -85,6 +88,8 @@ Your projects keep their `internal_docs/` and `CLAUDE.md`; they don't depend on 
 | The hook doesn't run | Enable it once per clone: `git config core.hooksPath .githooks` |
 | Parallel waves conflict on migrations | Expected: only one story per wave should create a migration; regenerate after merging |
 | Claude starts coding before the prototype is approved | Say "prototype first": the prototype is a hard gate in the method |
+| `AI Kickstart git-guard:` blocks a git command | It is the rule of `03-execution` §9 (stage by name, never skip hooks). For a one-off exception, run the command yourself with `! <command>` |
+| `epic-status.py --summary` says a test is not found | The story's `## Tests` or `## Report` names a file or test that is not in the repo: fix the name or write the test |
 
 ## License
 
