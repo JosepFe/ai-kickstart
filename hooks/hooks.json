@@ -1,0 +1,17 @@
+{
+  "description": "AI Kickstart: git rules of 03-execution §9 as checks, only in repos with internal_docs/",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/git-guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
