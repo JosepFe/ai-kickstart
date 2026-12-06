@@ -29,6 +29,7 @@ review the app <repo>
 align <repo> with AI Kickstart (an existing Kickstart project, up to the current method)
 implement epic E01            (or: implement epic E02 in parallel)
 check sensitive
+tengo una idea: …           (it goes to internal_docs/Ideas/README.md to be evaluated, not built)
 ```
 
 Skills also understand requests in Spanish.

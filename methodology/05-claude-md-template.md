@@ -25,6 +25,7 @@ Project docs language: {{English | Spanish}}.
 | Project index | `internal_docs/README.md` |
 | Vision and architecture | `internal_docs/Architecture/` |
 | Epic map, screen inventory, epics, features, stories | `internal_docs/Epics/` |
+| New ideas not yet evaluated (end as epic, feature, story or discarded) | `internal_docs/Ideas/README.md` |
 | Visual contract (prototype) and parity matrix | `internal_docs/Design/prototype.html`, `internal_docs/Design/README.md` |
 | QA | `internal_docs/QA/` (security-audit summaries are kept outside the repo, in personal notes) |
 | Methodology | AI Kickstart plugin (`ai-kickstart`, folder `methodology/`); `03-execution` is the playbook |
@@ -44,6 +45,8 @@ TEST AUDIT (every changed file has a test; diff vs Impact) → GATES (story leve
 story's `## Report`, tests named as `path::test name`) → one local COMMIT, files staged by name,
 story `status`/`finished` set and `python3 scripts/epic-status.py --write` run in the same commit.
 The story `status` is the source of truth: never edit the Status column of EPIC/FEATURE by hand.
+A new idea (not a bug): add it to `internal_docs/Ideas/README.md` as `to evaluate` with its open
+questions; no code until the user decides where it ends (`03-execution` §2.3).
 
 ## Parallel waves
 When asked to run an epic in parallel: plan waves from the epic dependencies (no shared

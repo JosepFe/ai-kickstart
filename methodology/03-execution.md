@@ -60,6 +60,16 @@ A story that creates or changes a migration, touches authentication or authoriza
 
 At step 5 the diff is compared with it: anything the diff touches outside the impact, or that the impact listed and nobody touched, goes into the report. The epic DoD's migration item reads these sections.
 
+### 2.3 Ideas
+
+When the user has an idea to improve the app ("what if…", "it would be nice…", "tengo una idea") that is not a bug in something already defined:
+
+1. **Capture, don't build**: add a row and a section to `internal_docs/Ideas/README.md` ([02-templates](02-templates.md)): what it is, in the user's words, date, `to evaluate`, and the open questions that decide its size and fit. No code, no prototype, no epic number. One local commit (`docs(ideas): …`).
+2. **Evaluate with the user** (when they ask, or when an epic closes and the next one is chosen): answer the questions, then decide where it ends: new epic (`draft`, with its row in the epic map), feature of an existing epic, a story (in its epic or `E00-maintenance`), `parked` or `discarded` with the reason. Only the user decides; until then it stays `to evaluate`.
+3. **Record the verdict** in the table (**Ended in** with the link) in the same commit that creates the epic or story. The row stays: it is the memory of why something was done or not.
+
+A bug or a change to defined behaviour is not an idea: it is a story (§2.1).
+
 ## 3. Parallel waves
 
 At the start of an epic (or a large feature), plan before implementing:

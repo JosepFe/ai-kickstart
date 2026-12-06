@@ -29,6 +29,7 @@ Headings below are in English; in a Spanish project, translate them (the structu
                    E01-<name>/EPIC.md
                    E01-<name>/F01-<name>/FEATURE.md  US-001.md ...
                    E00-maintenance/EPIC.md  US-001.md ...   (bugs and changes after an epic is done; created when first needed)
+    Ideas/         README.md                (ideas to evaluate: they end as epic, feature, story or discarded)
     QA/            00-qa.md
 ```
 
@@ -49,12 +50,50 @@ In your own notes system (Obsidian, Notion, a folder…), outside the repo:
 <Project>/
   Index          what it is, link to the repo and to internal_docs/README.md, one-line status
   To-do          where the work was left
-  Notes/         ideas, personal notes, private context (servers, accounts, people)
+  Notes/         personal notes, private context (servers, accounts, people); ideas for the app go to internal_docs/Ideas/
   Security/      security-audit-prompt.md (the full audit, ready to paste: templates/security-audit-prompt.md)
                  YYYY-MM-DD-security-audit.md (summaries of each full audit: they list open weaknesses)
 ```
 
 Rule: if something should not be visible on GitHub even in a private repo, it goes into personal notes; if it is needed to implement, it goes into the repo **without the sensitive value** (e.g. "the public domain, in the `PUBLIC_URL` variable").
+
+## Ideas/README.md
+
+Ideas for the app before anyone decides what they are ([03-execution](03-execution.md) §2.3). A row per idea is never deleted: when it is decided, the row says where it went.
+
+```markdown
+---
+type: reference
+title: "<Project> — Ideas to evaluate"
+description: "New ideas that are not yet an epic, feature or story: what they are, open questions and where they ended"
+tags: [<project>, ideas, backlog]
+timestamp: <ISO>
+status: active
+---
+# Ideas to evaluate
+
+Each idea is evaluated with <user> and ends as one of:
+- a new **epic** (`Epics/E0N-*/EPIC.md`, with its row in the [epic map](../Epics/00-epic-map.md));
+- a **feature** of an existing epic;
+- a single **story** (bugs and small fixes in [E00 — Maintenance](../Epics/E00-maintenance/EPIC.md));
+- **discarded**, with the reason.
+
+While it is here it has no epic number and no prototype. Personal data that comes up while discussing it goes to personal notes, never here.
+
+| Idea | Date | Status | Ended in |
+|---|---|---|---|
+| [<short name>](#<anchor>) | <YYYY-MM-DD> | to evaluate: <what is missing> | — |
+
+## <short name>
+<What it is and why, in the user's words; who proposed it.>
+
+Open questions to evaluate it (before the prototype, which rules the UI):
+- <question>
+
+Likely fit: <epic of its own / feature of E0N / story>, decided when the questions are answered.
+```
+
+Status values: `to evaluate` (with what is missing) · `accepted` → **Ended in** links the epic, feature or story · `discarded` (reason in its section) · `parked` (worth it, not now; why). Accepting one creates its epic as `draft` (or its story as `todo`) in the same commit that updates the row.
 
 ## Epic map (phase 3)
 

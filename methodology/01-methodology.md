@@ -11,7 +11,7 @@ status: active
 
 After each phase, a short summary of what was created. No phase is ever replaced by a summary.
 
-**Where things live:** all project documentation goes **in the repo**, under `internal_docs/` ([02-templates](02-templates.md) §Structure), versioned with the code. Each person's personal notes (outside the repo) keep only what must not go into the repo: personal notes, loose ideas, to-dos, sensitive data.
+**Where things live:** all project documentation goes **in the repo**, under `internal_docs/` ([02-templates](02-templates.md) §Structure), versioned with the code. Each person's personal notes (outside the repo) keep only what must not go into the repo: personal notes, to-dos, sensitive data. New ideas for the app go into the repo too, in `internal_docs/Ideas/README.md`, until they are evaluated ([03-execution](03-execution.md) §2.3).
 
 **Language:** the project documentation uses the language chosen in question 0 of the questionnaire (English or Spanish). File names, endpoints, code and `CLAUDE.md` are always in English.
 
@@ -80,8 +80,9 @@ grep -rhoE 'screen-[a-z0-9-]+' internal_docs/Epics/ | sort -u
 
 1. `QA/00-qa.md`: test pyramid (what each layer tests and what it doesn't), gates with command and pass criterion, medium parity ([03-execution](03-execution.md) §5), test data, security ([03-execution](03-execution.md) §7).
 2. Repo: `CLAUDE.md` ([05-claude-md-template](05-claude-md-template.md)), folder structure, `docker-compose.yml`, `.env.example`, configs, **pre-commit hook with gitleaks** and `.gitignore` with `.env`. **No stories implemented.**
-3. `internal_docs/README.md`: project index (links, epic table with verified story counts, roadmap, open questions), with `ai-kickstart: <plugin version>` in its frontmatter: the method version the project follows, which `review-app` in align mode upgrades from ([07-upgrading](07-upgrading.md)). In personal notes, only a short note linking to the repo.
-4. Consistency check (short list):
+3. `internal_docs/Ideas/README.md` from [02-templates](02-templates.md) (empty table: ideas left out of scope during discovery can start it).
+4. `internal_docs/README.md`: project index (links, epic table with verified story counts, roadmap, open questions, link to the ideas), with `ai-kickstart: <plugin version>` in its frontmatter: the method version the project follows, which `review-app` in align mode upgrades from ([07-upgrading](07-upgrading.md)). In personal notes, only a short note linking to the repo.
+5. Consistency check (short list):
    - [ ] Stories per epic = index table = epic map.
    - [ ] `python3 <plugin>/scripts/kickstart-check.py` from the repo root: every row `ok` (or explained).
    - [ ] Prototype screens = screens referenced by stories.
@@ -90,4 +91,4 @@ grep -rhoE 'screen-[a-z0-9-]+' internal_docs/Epics/ | sort -u
    - [ ] Every decision has *Approved by* or is `proposed`.
    - [ ] Every story depending on an open `Q#` has an `A#`.
    - [ ] Nothing sensitive in `internal_docs/` (private domains, IPs, real emails or names, credentials): run `check-sensitive` before the first push.
-5. Hand over the launch prompt ([04-prompts](04-prompts.md) §2) already filled in.
+6. Hand over the launch prompt ([04-prompts](04-prompts.md) §2) already filled in.

@@ -45,3 +45,9 @@ What every project needs, whatever version it started on. `kickstart-check.py` I
 | `### Impact` for stories that create a migration, touch auth or change a public API | **[K16]** For each open (`todo` / `in-progress`) candidate: confirm from the code that it is really risky, then write its Impact (03-execution §2.2). Done stories are not touched |
 | The epic QA checks that the tests named in stories exist | **[K14]** For each done story whose `## Tests` or `## Report` names a file or test that is not in the repo: if it was renamed or merged, fix the reference (docs); if it was never written, one `Kind: bug` story per epic in `E00-maintenance` listing the missing tests |
 | `git-guard` hook, the light security review without `security-audit`, shorter launch prompt | Nothing in the project: they come with the plugin |
+
+## 1.9.0
+
+| What changed in the method | What changes in the project |
+|---|---|
+| New ideas live in the repo, in `internal_docs/Ideas/README.md`, until the user decides where they end (epic, feature, story, parked or discarded; 03-execution §2.3) | **[K10]** Create `internal_docs/Ideas/README.md` from 02-templates and link it from `internal_docs/README.md`. Ideas already written elsewhere (a note in the repo, an epic in the epic map that is only an idea with no stories or prototype) move into it as `to evaluate`; ideas in personal notes are listed with the user's approval, without the personal data. **[K08]** Add the ideas row to `Where things are` and the ideas line to the `Story loop` of `CLAUDE.md` |

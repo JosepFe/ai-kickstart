@@ -31,6 +31,7 @@ REQUIRED = {
     "internal_docs/Epics/00-epic-map.md": ["internal_docs/Epics/00-mapa-epicas.md"],
     "internal_docs/Epics/00-screen-inventory.md": ["internal_docs/Epics/00-inventario-pantallas.md"],
     "internal_docs/QA/00-qa.md": [],
+    "internal_docs/Ideas/README.md": [],
 }
 CLAUDE_SECTIONS = ("Where things are", "Commands", "Story loop", "NEVER", "Conventions")
 # what the current CLAUDE.md template says that older ones do not (05-claude-md-template)
@@ -40,6 +41,7 @@ CLAUDE_MARKERS = {
     "bugs after an epic go to E00-maintenance": r"E00-maintenance",
     "tests named as path::test name": r"path::test name",
     "Impact for migrations, auth, public API": r"Impact",
+    "new ideas go to Ideas/README.md": r"Ideas/README\.md",
 }
 RISKY = re.compile(r"migrat|\bauth|login|password|contraseñ|token|permis|\brole|\brol\b|endpoint|\bapi\b", re.I)
 ROWS = []
@@ -173,8 +175,12 @@ def check_structure():
         (spanish if alt else missing).append(f"{alt} → {want}" if alt else want)
     if spanish:
         row("K09", "file names in English (01-methodology)", "drift", short(spanish), "auto: `git mv` and fix the links to them (judge first if CLAUDE.md records it as a decision)")
-    row("K10", "internal_docs structure (02-templates)", "ok" if not missing else "missing", short(missing),
-        "judge: may live elsewhere by a recorded decision (e.g. the prototype in personal notes); otherwise a story" if missing else "")
+    fix = []
+    if "internal_docs/Ideas/README.md" in missing:
+        fix.append("auto: `Ideas/README.md` from 02-templates (07-upgrading 1.9.0)")
+    if [m for m in missing if m != "internal_docs/Ideas/README.md"]:
+        fix.append("judge: may live elsewhere by a recorded decision (e.g. the prototype in personal notes); otherwise a story")
+    row("K10", "internal_docs structure (02-templates)", "ok" if not missing else "missing", short(missing), "; ".join(fix))
 
 
 def notes():
