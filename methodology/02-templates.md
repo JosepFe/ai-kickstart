@@ -25,6 +25,7 @@ Headings below are in English; in a Spanish project, translate them (the structu
     README.md                            index: links, epic table, roadmap, open questions
     Architecture/  00-vision.md  01-architecture.md
     Design/        prototype.html  README.md (tokens, parity matrix)
+                   references/  directions.md  directions/  reviews/   (design method, 08-design; screenshots not committed)
     Epics/         00-epic-map.md  00-screen-inventory.md
                    E01-<name>/EPIC.md
                    E01-<name>/F01-<name>/FEATURE.md  US-001.md ...
@@ -270,3 +271,4 @@ Sizes: **S** 15-30 min · **M** 30-60 min · **L** 1-2 h. Bigger, or more than 5
 7. **Operations** (if deployed): environment variables in `.env.example` and in the architecture, healthcheck, database backups and, on a self-hosted server, its setup there (proxy, domains, backups, monitoring).
 8. Docs up to date: `internal_docs/README.md`, epic map, EPIC and the epic's final report.
 9. **Release** (if deployed): proposed version with its reason and draft notes ([03-execution](03-execution.md) §10); a major or `1.0.0` approved as a `D#`; the tag `vX.Y.Z` is created only with the order to deploy.
+10. **App design pass** on the epic's screens ([08-design](08-design.md) §After implementation): anti-AI verdict `no` or `slight`, its findings fixed by a story or accepted as a `D#`.

@@ -44,12 +44,15 @@ Skills also understand requests in Spanish.
 | `run-story` | skill | Implements one story end to end: read, tests first (seen failing), implement, test audit, gates, report, local commit. Bugs, changes and refactors too, as a story of that kind |
 | `run-epic` | skill | Implements an epic in series or parallel waves, then closes it with its Definition of Done |
 | `check-sensitive` | skill | Secrets and sensitive data in what is about to be pushed |
+| `design-reviewer` | agent | Independent, read-only design review on the strongest model: directions, prototype, anti-AI pass (unslop signs, the UI repeating what is visible, consistency measured) with an "AI look" verdict, and the real app at epic close |
+| `proto-check.mjs` | script | Renders every prototype screen at 390 and 1440 px, light and dark, and checks focus, target and text size and JS errors (`scripts/`, run from the plugin; needs Playwright in the project) |
 | `qa-reviewer` | agent | Independent, read-only review. At epic close it checks the feature criteria against the stories |
 | `git-guard` | Claude Code hook | In repos with `internal_docs/`: blocks `--no-verify` and `git add -A`/`.`, asks before `git push`, tags and git identity changes (`hooks/`, active while the plugin is installed; off with `AI_KICKSTART_GIT_GUARD=off`) |
 | `pre-commit` | git hook | gitleaks on every commit (`templates/githooks/`, copied by `new-project`) |
 | `release.yml` | workflow | a `vX.Y.Z` tag names the CI images with the version and creates the release; on a self-hosted server that follows releases, it is the deploy (`templates/workflows/`, copied by `new-project`) |
 | `epic-status.py` | script | story status → EPIC/FEATURE tables, and the mechanical part of the epic QA, including tests named in stories that are not in the repo (`templates/scripts/`, copied by `new-project`) |
-| `methodology/` | docs | The full method: phases, templates, execution rules, prompts, questionnaire and stack |
+| `methodology/` | docs | The full method: phases, design method, templates, execution rules, prompts, questionnaire and stack |
+| `references/unslop-signs.md` | data | The signs of AI-looking UI from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, CC BY 4.0, pinned to a commit |
 
 Each story is one Given/When/Then file bound to its prototype screens. Each epic records decisions `D#`, assumptions `A#`, risks `R#` and open questions `Q#`.
 
@@ -94,4 +97,4 @@ Your projects keep their `internal_docs/` and `CLAUDE.md`; they don't depend on 
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except `references/unslop-signs.md`: copied from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with the source commit and the change noted at the top of the file.

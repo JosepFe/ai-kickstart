@@ -9,7 +9,7 @@ The methodology lives in `../../methodology/` relative to this skill's folder (t
 
 Given a story (`E0N/US-NNN`), or a bug or change with no story yet (create it first, `03-execution` §2 "Story kinds"):
 
-1. **Ready**: check the DoR (with an `### Impact` section if the story creates a migration, touches auth or changes a public API). If something is missing (dependency not done, open question without an `A#`, screen missing from the prototype), stop and ask. Otherwise set `status: in-progress` and `started: <now, ISO>` in the story.
+1. **Ready**: check the DoR (with an `### Impact` section if the story creates a migration, touches auth or changes a public API). If something is missing (dependency not done, open question without an `A#`, screen missing from the prototype), stop and ask. A screen added or changed in the prototype goes through the short loop of `08-design.md` (`../../scripts/proto-check.mjs --screens`, `design-reviewer` in `anti-ai` mode, user approval) before any test. Otherwise set `status: in-progress` and `started: <now, ISO>` in the story.
 2. **Read**: the story, its FEATURE, the EPIC (D#, A#, Q#) in `internal_docs/Epics/`, the architecture of what it touches and its screen in `internal_docs/Design/prototype.html`. The repo's `CLAUDE.md` rules on commands and conventions.
 3. **Tests first**, by the story's `Kind` (§2): write the tests for its criteria (and the parity spec of its screens), run them and **see them fail for the expected reason** before writing the code. A test that passes before the change proves nothing: fix the test.
 4. **Implement** only what the story asks (and everything its screen shows), until those tests pass.

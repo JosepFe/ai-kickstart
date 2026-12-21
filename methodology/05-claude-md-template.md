@@ -60,7 +60,7 @@ handler, validation) with its tests. No shared "services" layer unless two slice
 ## NEVER
 - Write the code before its test, skip the test audit, silence linters, skip tests or lower thresholds.
 - Report a gate as passed without running it (use NOT RUN + reason).
-- Change the UI without changing the prototype first (with approval).
+- Change the UI without changing the prototype first (with approval and the short design loop, 08-design).
 - Ignore a data-testid or skip a screen in the parity specs.
 - Reduce scope or record a decision as approved by the user without explicit approval.
 - Push, deploy, edit git identity, `git add -A` / `git add .`, `--no-verify`.

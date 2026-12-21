@@ -253,6 +253,26 @@ def check_impact():
         "judge: confirm each candidate really is risky, then write its Impact (03-execution §2.2) from the code" if need else "")
 
 
+def check_design():
+    proto = DOCS / "Design" / "prototype.html"
+    if not proto.exists():
+        return
+    html = proto.read_text(encoding="utf-8", errors="replace")
+    lacks = [k for k, rx in (("`#screen-` sections", r'id="screen-'), ("`data-testid`", r"data-testid=")) if not re.search(rx, html)]
+    row("K17", "prototype contract: `#screen-{id}` sections and `data-testid` (01-methodology phase 4)", "ok" if not lacks else "drift",
+        f"missing: {', '.join(lacks)}" if lacks else "", "" if not lacks else "story: the prototype is the parity tests' source; judge first if a D# keeps it elsewhere")
+    record = DOCS / "Design" / "directions.md"
+    gi = Path(".gitignore").read_text(encoding="utf-8") if Path(".gitignore").exists() else ""
+    ignored = all(x in gi for x in ("Design/references/*.png", "Design/shots/"))
+    fix = []
+    if not record.exists():
+        fix.append("judge: the prototype predates the design method (08-design); propose a redesign feature, `proposed` (07-upgrading 1.10.0)")
+    if not ignored:
+        fix.append("auto: ignore `internal_docs/Design/references/*.png` and `internal_docs/Design/shots/`")
+    row("K18", "design method record (`Design/directions.md`) and its renders ignored (08-design)", "ok" if not fix else "drift",
+        f"directions.md: {'yes' if record.exists() else 'no'}; renders ignored: {'yes' if ignored else 'no'}", "; ".join(fix))
+
+
 def main():
     if not Path(".git").exists():
         sys.exit("run from the repo root")
@@ -260,7 +280,7 @@ def main():
         print("# AI Kickstart alignment check\n\nNo `internal_docs/`: this is not an AI Kickstart project yet. Use review-app's full mode.")
         return 0
     for f in (check_repo, check_version, check_scaffold, check_local_copies, check_claude_md, check_structure,
-              check_frontmatter_links, check_status_and_tests, check_impact):
+              check_frontmatter_links, check_status_and_tests, check_impact, check_design):
         f()
     out = [f"# AI Kickstart alignment check — {Path.cwd().name}", "", f"Plugin `{plugin_version()}`. Read-only; fixes are applied by review-app in align mode.", "",
            "| ID | Check | Result | Evidence | Fix |", "|---|---|---|---|---|"]

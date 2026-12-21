@@ -93,7 +93,7 @@ The exact commands live in the repo's `CLAUDE.md`, ideally in a `scripts/gates.s
 | **Story** | Every story (also inside each parallel agent) | lint, types, unit, build of what changed, parity of its screens |
 | **Feature** | After the last story of a feature | integration (Testcontainers) of the feature's endpoints and flows |
 | **Wave merge** | After merging a wave, before the next one | build and unit of the merged branch, and the shared files (migrations, routes, DI) |
-| **Epic** | When closing the epic | E2E, parity of every screen and state, docker build, dependency audit, `scripts/epic-status.py`, plus the epic QA pass (§8) |
+| **Epic** | When closing the epic | E2E, parity of every screen and state, docker build, dependency audit, `scripts/epic-status.py`, plus the epic QA pass (§8) and the app design pass ([08-design](08-design.md) §After implementation) |
 
 Order: fastest first. Each level runs on what it can see: the story gate does not wait for integration, but the feature gate catches what stories cannot see alone.
 
@@ -105,7 +105,7 @@ No pixel comparison: it checks that the app **has the same things** as the proto
 - For the screen's `[data-testid]`s it compares: the same ones exist, in the same order, with the same visible text (normalized) and the same key role/aria attributes.
 - One spec per screen and state: `e2e/parity/<screen>.parity.spec.ts`. The matrix in `internal_docs/Design/README.md` lists each row with its owning story.
 - Forbidden without approval: ignoring a `data-testid`, skipping a screen, changing the prototype to make it pass.
-- Style (colours, spacing) is reviewed by eye with a screenshot of app and prototype in the report.
+- Style (colours, spacing) is reviewed by eye with a screenshot of app and prototype in the report, and at epic close by `design-reviewer` in `app` mode ([08-design](08-design.md) §After implementation).
 
 ## 6. When to stop and ask
 

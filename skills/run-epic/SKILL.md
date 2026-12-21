@@ -16,7 +16,8 @@ The methodology lives in `../../methodology/` relative to this skill's folder (t
    1. Epic gates (`03-execution` §4).
    2. QA pass (§8): `python3 scripts/epic-status.py --summary E0N`. Tests named in reports that are not in the repo are blockers: fix them first. `qa-reviewer` in epic mode (its default small model, one round) only if the summary says so; otherwise the summary is the QA.
    3. Dependency audit and epic DoD checklist (`02-templates`).
-   4. Light security review (§7). Pin check fails → the same prompt without the skill, and say so. Never the full audit.
-   5. Final report (§8) with the proposed version and draft release notes (§10).
+   4. App design pass (`08-design.md` §After implementation): the epic's screens rendered from the app with the parity mocks at 390 and 1440 px, light and dark, `design-reviewer` in `app` mode; findings become stories or accepted `D#`.
+   5. Light security review (§7). Pin check fails → the same prompt without the skill, and say so. Never the full audit.
+   6. Final report (§8) with the proposed version and draft release notes (§10).
 
 Never push, tag or deploy: at the end, remind the user to run `check-sensitive` before pushing.

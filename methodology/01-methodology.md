@@ -39,7 +39,9 @@ Just enough to commission the prototype and keep it from growing unchecked. **`E
 
 ## Phase 4 — Prototype (hard gate)
 
-`Design/prototype.html` is the **visual contract**: the app has the same structure, copy and states. A visual change goes to the prototype first (with approval) and then to the app. It stays `proposed` until the user approves it.
+`Design/prototype.html` is the **visual contract**: the app has the same structure, copy and states. A visual change goes to the prototype first (with approval, through the short loop of [08-design](08-design.md)) and then to the app. It stays `proposed` until the user approves it.
+
+**How it gets its look**: the five steps of [08-design](08-design.md): context and existing brand → real references the user votes on → 2-3 directions with one key screen each, the user picks → full prototype rendered, reviewed (design and anti-AI) and fixed → Hallmark only for a landing page. The anti-AI pass runs at every step.
 
 Requirements:
 - One `<section id="screen-{id}">` per screen in the inventory; navigable via `#screen-{id}`.
@@ -54,9 +56,11 @@ If a new screen or feature shows up while prototyping, update the inventory and 
 
 Check (run and show):
 ```bash
-ls -l internal_docs/Design/prototype.html
+ls -l internal_docs/Design/prototype.html internal_docs/Design/directions.md
 grep -o 'id="screen-[^"]*"' internal_docs/Design/prototype.html | sort -u    # = inventory
+node <plugin>/scripts/proto-check.mjs internal_docs/Design/prototype.html     # renders + checks, exit 0
 ```
+Plus the last anti-AI review in `Design/reviews/` with its verdict (`no` or `slight` with the rest accepted).
 
 ## Phase 5 — Epics, features and stories (single pass, looking at the prototype)
 
@@ -86,6 +90,7 @@ grep -rhoE 'screen-[a-z0-9-]+' internal_docs/Epics/ | sort -u
    - [ ] Stories per epic = index table = epic map.
    - [ ] `python3 <plugin>/scripts/kickstart-check.py` from the repo root: every row `ok` (or explained).
    - [ ] Prototype screens = screens referenced by stories.
+   - [ ] Design record ([08-design](08-design.md) §Files) and `.gitignore` with `internal_docs/Design/references/*.png` and `internal_docs/Design/shots/`.
    - [ ] Every internal link points to a file that exists (relative markdown links, no wikilinks).
    - [ ] Frontmatter (`type`, `title`, `description`, `tags`, `timestamp`, `status`) on every note.
    - [ ] Every decision has *Approved by* or is `proposed`.

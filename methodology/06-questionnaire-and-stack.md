@@ -49,7 +49,7 @@ Vision, architecture, epics, stories, QA and the index are written in that langu
 | # | Question | Options |
 |---|---|---|
 | C1 | **Stack** | Default (below) · change a piece (which and why) |
-| C2 | **Style** | References or screenshots · existing design system · "let's agree on it with the prototype". Light, dark or both? |
+| C2 | **Style** | Kind of product, tone and existing brand (logo, icon, colours) for step 1 of [08-design](08-design.md) · existing design system · references the user already likes. Light, dark or both? |
 | C3 | **Constraints** | Deadline, cost, licences, performance, regulation · none |
 
 ## Default stack
@@ -101,4 +101,8 @@ Only when the project asks for them, installed with the user's approval (they wr
 | Skill | When | Watch out |
 |---|---|---|
 | [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) (Google Chrome) | Frontend stories that need a modern platform feature (popover, dialog, view transitions, container queries, forms, accessibility, performance): the agent looks up the guide before writing a workaround | Installs and updates itself from `@latest` (no documented pin) and sends telemetry, search queries included, unless `DISABLE_TELEMETRY=1`. Framework-agnostic: the guide says what the platform does, the Angular way stays in the story |
+| [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) (Anthropic) | Phase 4, step 3 of [08-design](08-design.md): the 2-3 directions and their key screens | Pushes towards a bold look: filter its ideas against the user's tone and votes. Without it, the step runs on the brief alone |
+| [emil-design-eng](https://github.com/emilkowalski/skills) (Emil Kowalski, MIT) | Phase 4: motion and interaction details of the prototype (one ease-out curve, press feedback, hover only on fine pointers, reduced motion) | Motion only: it does not choose a look |
 | [Hallmark](https://github.com/Nutlope/hallmark) | Phase 4, only for a landing page or a marketing web, not the app's screens | It builds a self-contained HTML page with its own themes: the prototype stays the contract, so its output is a reference to copy from, never the prototype itself |
+
+Bundled, nothing to install: the unslop signs ([`../references/unslop-signs.md`](../references/unslop-signs.md), CC BY 4.0, credit in the file) used by `design-reviewer`. Evaluated and left out (2026-12): taste-skill (its gate runs as a Stop hook with its own script), addyosmani's agent-skills (a generic checklist the anti-AI pass already covers), Astryx (React only), 21st.dev (paid, React components).

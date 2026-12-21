@@ -51,3 +51,9 @@ What every project needs, whatever version it started on. `kickstart-check.py` I
 | What changed in the method | What changes in the project |
 |---|---|
 | New ideas live in the repo, in `internal_docs/Ideas/README.md`, until the user decides where they end (epic, feature, story, parked or discarded; 03-execution §2.3) | **[K10]** Create `internal_docs/Ideas/README.md` from 02-templates and link it from `internal_docs/README.md`. Ideas already written elsewhere (a note in the repo, an epic in the epic map that is only an idea with no stories or prototype) move into it as `to evaluate`; ideas in personal notes are listed with the user's approval, without the personal data. **[K08]** Add the ideas row to `Where things are` and the ideas line to the `Story loop` of `CLAUDE.md` |
+
+## 1.10.0
+
+| What changed in the method | What changes in the project |
+|---|---|
+| The prototype gets its look from the design method ([08-design](08-design.md)): references voted by the user, directions, render with `proto-check.mjs`, `design-reviewer` reviews and an anti-AI pass at every step and after implementation | **[K18]** Add `internal_docs/Design/references/*.png` and `internal_docs/Design/shots/` to `.gitignore`. An approved prototype is **not** redone on the alignment branch: if it has no `Design/directions.md`, add a feature "Redesign with the design method" to the epic map, `proposed`. **[K17]** A prototype without `#screen-` sections or `data-testid`s gets a story. The app design pass applies from the next epic close |
