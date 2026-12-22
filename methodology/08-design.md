@@ -53,15 +53,19 @@ From the votes, 2-3 directions, designed with the `frontend-design` skill if it 
 - Typeface and icon set (one set, one stroke), density, radius, motion (one ease-out curve, see the `emil` skill if installed).
 - **One key screen** built with it (`Design/directions/proto-<letter>.html`), rendered at 390 and 1440 px, light and dark, and every PNG opened before showing it.
 
-The anti-AI pass runs on each key screen before the user sees it. The user picks one, often with an adjustment ("C, warmer"); the choice is a `D#`. Written to `Design/directions.md`.
+The anti-AI pass runs on each key screen before the user sees it. The user picks one, often with an adjustment ("C, warmer"); the choice is a `D#`. Written to `Design/directions.md` at once, in a section **Chosen** with the user's own words and a screenshot of the approved key screen (`Design/directions/chosen-<screen>.png`, committed). Every later brief and review quotes that section as it is, never a paraphrase: a reworded choice sends reviewers back towards what was rejected.
 
 ## Step 4 — Full prototype
 
-**4a. Build** `Design/prototype.html` with the chosen direction and the contract in [01-methodology](01-methodology.md) phase 4 (`#screen-{id}`, `?bare`, `?theme`, `?state`, `data-testid`, tokens, AA). On an existing app or prototype, first list every screen and action of the original: each one gets an equivalent or a written decision to drop it (**coverage**). Scope fixed on "the three key screens" loses features.
+**4a. Coverage first, then build.** Before any screen is written, `Design/coverage.md`: one table row per screen with its fields and actions (as `data-testid`s) and its states (`state:<name>`), taken from the screen inventory, the data model or manifests, and on an existing app or prototype from every screen and action of the original. Each item gets an equivalent or a written decision to drop it. The build works against that list in one pass: scope fixed on "the three key screens" loses features, and coverage found late means rebuilding.
+
+Then `Design/prototype.html` with the chosen direction and the contract in [01-methodology](01-methodology.md) phase 4 (`#screen-{id}`, `?bare`, `?theme`, `?state`, `data-testid`, tokens, AA). States are part of the contract: one `const ST = { screenId: ['state', ...] }` and every state reachable by `#screen-{id}?state=<name>`.
+- **Sibling screens from data.** When many screens share one shell (tools, records, forms generated from a manifest), the prototype draws them with one JS template inside the HTML from an array of objects: a new screen is a new object, the shell is identical by construction and the file stays small. Unique screens are written by hand. Each block sits between `<!-- screen:<id> -->` markers so an agent reads only its part.
+- Edit the prototype itself; no generator scripts kept outside it (a second agent cannot tell which copy is the source).
 
 **4b. Render and review.**
-- `node <plugin>/scripts/proto-check.mjs internal_docs/Design/prototype.html` renders every screen at 390 and 1440 px, light and dark, into `Design/shots/` (not committed), and checks focus, target size, text size and JS errors. Every PNG is opened and listed; a render nobody looked at does not count.
-- Two independent reviews with `design-reviewer` (strongest model), on the shots and the HTML: **`design`** mode (calibration against the direction, hierarchy, spacing, motion) and **`anti-ai`** mode (signs, repetition, consistency). Each finding has an ID, the screen and `data-testid`, the sign and the fix; the anti-AI review ends with a verdict: **AI look: yes / slight / no**.
+- `node <plugin>/scripts/proto-check.mjs internal_docs/Design/prototype.html --states --sheet --coverage internal_docs/Design/coverage.md --shell <shell selectors> --siblings <ids>` does the mechanical part: every screen and state at 390 and 1440 px, light and dark; focus, target size, text size, JS errors, unique `data-testid`s, coverage against the list and the shell measured across siblings. Output is text with an exit code; builders read that, not images. It writes one contact sheet per screen (`Design/shots/sheet-*.png`, not committed) for the reviewers; a sheet nobody opened does not count.
+- Two independent reviews with `design-reviewer` (strongest model), on the proto-check output, 3-4 contact sheets the caller picks (the key screens and one of each sibling family) and the HTML, with the **Chosen** section quoted: **`design`** mode (calibration against the direction, hierarchy, spacing, motion) and **`anti-ai`** mode (signs, repetition, consistency). Each finding has an ID, the screen and `data-testid`, the sign and the fix; the anti-AI review ends with a verdict: **AI look: yes / slight / no**.
 - Walk the interactions too (tabs, filters, dialogs, undo), not only static screens.
 
 **4c. Fix**, filtered against the chosen direction: a reviewer can pull it back to a generic look (tinted tiles everywhere, a new accent). Findings not applied are written with the reason in `Design/reviews/`.
@@ -95,7 +99,7 @@ A landing or marketing page can use Hallmark ([06-questionnaire-and-stack](06-qu
 
 ## Short loop (a visual change after approval)
 
-A visual change goes to the prototype first, with approval ([01-methodology](01-methodology.md) phase 4). Then, on the screens that change: `proto-check.mjs` with `--screens`, open the PNGs, `design-reviewer` in `anti-ai` mode, fix, user approval. No new references or directions unless the change is a redesign.
+A visual change goes to the prototype first, with approval ([01-methodology](01-methodology.md) phase 4). Then, on the screens that change: `proto-check.mjs` with `--screens` and `--sheet`, open the sheets, `design-reviewer` in `anti-ai` mode, fix, user approval. No new references or directions unless the change is a redesign.
 
 ## After implementation (app pass)
 
@@ -106,7 +110,8 @@ At epic close ([03-execution](03-execution.md) §4, epic gate), the app is rende
 ```
 internal_docs/Design/
   references/  00-context.md  01-references.md  (*.png not committed)
-  directions.md  directions/proto-<letter>.html
+  directions.md  directions/proto-<letter>.html  directions/chosen-<screen>.png
+  coverage.md  (screens x fields/actions x states, before the build)
   prototype.html  README.md (tokens, contrast, parity matrix)
   reviews/  YYYY-MM-DD-<mode>.md   (findings, verdict, what was not applied and why)
   shots/    (proto-check output, not committed)

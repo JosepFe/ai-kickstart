@@ -50,7 +50,7 @@ Requirements:
 - `data-testid` on every meaningful element (titles, lists, rows, buttons, state messages), following `{screen}-{element}`.
 - Realistic, fixed and **made-up** data (never real people's data): the same as the E2E fixtures.
 - Tokens as CSS variables in `:root`; AA contrast.
-- Build it in parts: skeleton with all screens → one screen per edit → navigation and state JS.
+- Build it against `Design/coverage.md` (screens × fields/actions × states, [08-design](08-design.md) step 4a), in parts: skeleton with all screens → one screen per edit, or one data object per sibling screen drawn by a template → navigation and state JS (`const ST`, `?state=`).
 
 If a new screen or feature shows up while prototyping, update the inventory and the map (cheap: they only hold paragraphs and sketches).
 
@@ -58,7 +58,7 @@ Check (run and show):
 ```bash
 ls -l internal_docs/Design/prototype.html internal_docs/Design/directions.md
 grep -o 'id="screen-[^"]*"' internal_docs/Design/prototype.html | sort -u    # = inventory
-node <plugin>/scripts/proto-check.mjs internal_docs/Design/prototype.html     # renders + checks, exit 0
+node <plugin>/scripts/proto-check.mjs internal_docs/Design/prototype.html --states --sheet --coverage internal_docs/Design/coverage.md   # exit 0
 ```
 Plus the last anti-AI review in `Design/reviews/` with its verdict (`no` or `slight` with the rest accepted).
 

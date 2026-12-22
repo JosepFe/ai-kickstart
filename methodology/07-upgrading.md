@@ -57,3 +57,10 @@ What every project needs, whatever version it started on. `kickstart-check.py` I
 | What changed in the method | What changes in the project |
 |---|---|
 | The prototype gets its look from the design method ([08-design](08-design.md)): references voted by the user, directions, render with `proto-check.mjs`, `design-reviewer` reviews and an anti-AI pass at every step and after implementation | **[K18]** Add `internal_docs/Design/references/*.png` and `internal_docs/Design/shots/` to `.gitignore`. An approved prototype is **not** redone on the alignment branch: if it has no `Design/directions.md`, add a feature "Redesign with the design method" to the epic map, `proposed`. **[K17]** A prototype without `#screen-` sections or `data-testid`s gets a story. The app design pass applies from the next epic close |
+
+## 1.11.0
+
+| What changed in the method | What changes in the project |
+|---|---|
+| Lighter step 4 ([08-design](08-design.md)): `Design/coverage.md` (screens × fields/actions × states) before the build, sibling screens drawn from data by one template, the choice recorded at once as **Chosen** with a screenshot; `proto-check.mjs` gains `--states`, `--coverage`, `--shell`/`--siblings`, `--sheet` and a unique-testid check; `design-reviewer` works on its text output and 3-4 contact sheets | Nothing on an approved prototype. The next prototype change runs `proto-check.mjs --states`: a duplicate `data-testid` it reports gets fixed in the short loop. A new prototype or redesign writes `coverage.md` first |
+
