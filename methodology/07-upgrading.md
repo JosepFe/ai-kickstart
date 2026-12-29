@@ -64,3 +64,10 @@ What every project needs, whatever version it started on. `kickstart-check.py` I
 |---|---|
 | Lighter step 4 ([08-design](08-design.md)): `Design/coverage.md` (screens × fields/actions × states) before the build, sibling screens drawn from data by one template, the choice recorded at once as **Chosen** with a screenshot; `proto-check.mjs` gains `--states`, `--coverage`, `--shell`/`--siblings`, `--sheet` and a unique-testid check; `design-reviewer` works on its text output and 3-4 contact sheets | Nothing on an approved prototype. The next prototype change runs `proto-check.mjs --states`: a duplicate `data-testid` it reports gets fixed in the short loop. A new prototype or redesign writes `coverage.md` first |
 
+
+## 1.12.0
+
+| Check | Fix |
+|---|---|
+| `scripts/epic-status.py` equal to the plugin's template [K02] (new `--deferred` and `--unclosed`) | Copy it over |
+| Deferred items already done | In their EPIC, the **Deferred** cell becomes `done in E0N` ([03-execution](03-execution.md) §2.4), so the list shows only what is really left |
