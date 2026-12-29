@@ -50,7 +50,7 @@ Skills also understand requests in Spanish.
 | `git-guard` | Claude Code hook | In repos with `internal_docs/`: blocks `--no-verify` and `git add -A`/`.`, asks before `git push`, tags and git identity changes (`hooks/`, active while the plugin is installed; off with `AI_KICKSTART_GIT_GUARD=off`) |
 | `pre-commit` | git hook | gitleaks on every commit (`templates/githooks/`, copied by `new-project`) |
 | `release.yml` | workflow | a `vX.Y.Z` tag names the CI images with the version and creates the release; on a self-hosted server that follows releases, it is the deploy (`templates/workflows/`, copied by `new-project`) |
-| `epic-status.py` | script | story status → EPIC/FEATURE tables, and the mechanical part of the epic QA, including tests named in stories that are not in the repo (`templates/scripts/`, copied by `new-project`) |
+| `epic-status.py` | script | story status → EPIC/FEATURE tables, and the mechanical part of the epic QA, including tests named in stories that are not in the repo; `--deferred` lists what was left for later and `--unclosed` what a release would ship half closed (`templates/scripts/`, copied by `new-project`) |
 | `methodology/` | docs | The full method: phases, design method, templates, execution rules, prompts, questionnaire and stack |
 | `references/unslop-signs.md` | data | The signs of AI-looking UI from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, CC BY 4.0, pinned to a commit |
 

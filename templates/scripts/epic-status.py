@@ -6,6 +6,8 @@ Usage (from the repo root):
   python3 scripts/epic-status.py --write         fix the Status columns and feature/epic status
   python3 scripts/epic-status.py --summary E01   mechanical part of the epic QA pass (markdown),
                                                  including tests named in reports that are not in the repo
+  python3 scripts/epic-status.py --deferred      what every epic left for later (decisions and stories)
+  python3 scripts/epic-status.py --unclosed      before a release: shipped work in epics still open, pending reviews
 
 Only the standard library. Works on English or Spanish headings.
 """
@@ -18,6 +20,9 @@ EPICS = Path("internal_docs/Epics")
 STORY_ID = re.compile(r"US-\d+")
 STATUS_COLS = {"status", "estado"}
 NONE_VALUES = {"", "none", "ninguno", "ninguna", "-", "—"}
+DEFERRED_COLS = {"deferred", "diferido", "aplazado"}
+DONE_LATER = re.compile(r"(done|hecho|hecha) (in|en) E\d+", re.I)
+PENDING_REVIEW = re.compile(r"(?=.*(review|revisi[oó]n|audit))(?=.*\b(pending|pendiente)\b)", re.I)
 FLAG = re.compile(r"NOT RUN|NOT VERIFIED")
 STORY_STATUSES = {"todo", "in-progress", "done", "deferred"}
 # Story sections whose tests must exist once it is done: the planned tests table and the report
@@ -282,10 +287,53 @@ def summary(epic_id):
     return 0
 
 
+def epic_dirs():
+    return sorted(p for p in EPICS.glob("E*") if p.is_dir() and (p / "EPIC.md").exists())
+
+
+def deferred():
+    """What was left for later, in every epic: read before starting a new one (03-execution §2.4)."""
+    out = []
+    for epic_dir in epic_dirs():
+        lines = (epic_dir / "EPIC.md").read_text(encoding="utf-8").split("\n")
+        for _, head, rows in tables(lines):
+            col = next((k for k, c in enumerate(head) if c.lower() in DEFERRED_COLS), None)
+            for row in [cells(lines[r]) for r in rows] if col is not None else []:
+                if col < len(row) and row[col].lower() not in NONE_VALUES and not DONE_LATER.match(row[col]):
+                    out.append(f"- {epic_dir.name} {row[0]}: {row[col]}")
+        out += [f"- {epic_dir.name} {sid}: {v['fm'].get('title', '')} (story)" for sid, v in load(epic_dir).items()
+                if v["fm"].get("status") == "deferred"]
+    print("\n".join(out) or "ok: nothing deferred")
+    return 0
+
+
+def unclosed():
+    """Epics with work already done that are still open: a release ships them as they are (03-execution §10)."""
+    out = []
+    for epic_dir in epic_dirs():
+        stories = load(epic_dir)
+        statuses = {sid: v["fm"].get("status", "") for sid, v in stories.items()}
+        never_closed = epic_dir.name.startswith("E00")  # maintenance: only a half-done story counts
+        started = "in-progress" in statuses.values() or (not never_closed and "done" in statuses.values())
+        if not started or front((epic_dir / "EPIC.md").read_text(encoding="utf-8")).get("status") == "done":
+            continue
+        out.append(f"- {epic_dir.name}")
+        out += [f"  - {sid} {st}" for sid, st in statuses.items() if st == "in-progress" or (st == "todo" and not never_closed)]
+        out += [f"  - {sid}: {l.strip()}" for sid, v in stories.items() for l in test_sections(v["text"])[1].splitlines() if PENDING_REVIEW.search(l)]
+    print("\n".join(out) or "ok: no shipped work in an epic that is still open")
+    return 0
+
+
 if __name__ == "__main__":
     if not EPICS.is_dir():
         sys.exit(f"run from the repo root: {EPICS} not found")
     args = sys.argv[1:]
     if args[:1] == ["--summary"] and len(args) == 2:
         sys.exit(summary(args[1]))
+    if args == ["--deferred"]:
+        sys.exit(deferred())
+    if args == ["--unclosed"]:
+        sys.exit(unclosed())
+    if args not in ([], ["--write"]):
+        sys.exit(__doc__)
     sys.exit(check(write=args == ["--write"]))

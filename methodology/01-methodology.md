@@ -66,6 +66,7 @@ Plus the last anti-AI review in `Design/reviews/` with its verdict (`no` or `sli
 
 With the prototype approved, write everything at once from the map and the prototype ([02-templates](02-templates.md)):
 
+- **First, what earlier epics deferred** ([03-execution](03-execution.md) §2.4): what the new epic touches is decided with the user before writing it.
 - One `EPIC.md` per epic (decisions D#, assumptions A#, risks R#, questions Q#, story table and dependencies) and one `FEATURE.md` per feature.
 - One story per file: its criteria quote the screen's copy, states and data.
 - Every `FEATURE.md` criterion (C#) is covered by at least one story, and every non-functional requirement has a check.

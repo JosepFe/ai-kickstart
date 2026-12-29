@@ -7,7 +7,7 @@ description: Implement a whole AI Kickstart epic, in series or in parallel waves
 
 The methodology lives in `../../methodology/` relative to this skill's folder (the `ai-kickstart` plugin). Rules: `03-execution.md` (§3 waves, §4 gates, §7 security, §8 report); epic DoD in `02-templates.md`.
 
-1. **Read** `CLAUDE.md`, `internal_docs/Epics/<E0N>/EPIC.md` (D#, A#, Q#) and its stories. Check which gates can run here (Docker, browser, network) and that the gitleaks hook is active.
+1. **Read** `CLAUDE.md`, `internal_docs/Epics/<E0N>/EPIC.md` (D#, A#, Q#) and its stories. Check which gates can run here (Docker, browser, network) and that the gitleaks hook is active. **What was deferred** (03 §2.4): `python3 ../../templates/scripts/epic-status.py --deferred` (path relative to this skill's folder, run from the repo root); show the user the items this epic touches, with a recommendation each, and wait for their answer.
 2. **Series or parallel**: if not stated, ask. Recommend parallel only with at least 2 independent stories of size M or L.
 3. **Wave plan** (if parallel): groups of stories with no dependencies between them, at most 3 per wave, at most one story with a migration per wave, the prototype never edited in parallel. Show it as a table (wave → stories → shared files) and **wait for approval**.
 4. **For each story**: `run-story`. In parallel, one subagent per story in its own worktree and branch `story/E0N-US-NNN`, with a self-contained prompt (story, run-story rules, which shared files it may touch).
@@ -18,6 +18,6 @@ The methodology lives in `../../methodology/` relative to this skill's folder (t
    3. Dependency audit and epic DoD checklist (`02-templates`).
    4. App design pass (`08-design.md` §After implementation): the epic's screens rendered from the app with the parity mocks at 390 and 1440 px, light and dark, `design-reviewer` in `app` mode; findings become stories or accepted `D#`.
    5. Light security review (§7). Pin check fails → the same prompt without the skill, and say so. Never the full audit.
-   6. Final report (§8) with the proposed version and draft release notes (§10).
+   6. Final report (§8) with the proposed version and draft release notes (§10); before proposing the version, the same script with `--unclosed`, and tell the user what it lists.
 
 Never push, tag or deploy: at the end, remind the user to run `check-sensitive` before pushing.

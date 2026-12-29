@@ -70,6 +70,14 @@ When the user has an idea to improve the app ("what if…", "it would be nice…
 
 A bug or a change to defined behaviour is not an idea: it is a story (§2.1).
 
+### 2.4 What was deferred
+
+A "not now" was right for the project of that day and stops being right without anyone noticing (one city for everyone, until the app has a second user). So every epic, when it is written and again when it starts:
+
+1. `python3 scripts/epic-status.py --deferred` lists what every epic left for later: the **Deferred** column of its decisions and its `deferred` stories.
+2. Show the user **only the ones this epic touches or makes untrue** (new users, new data, a new way in), each with a recommendation: do it here, or keep it deferred and why. None: say so in one line.
+3. The user decides. What comes in is a story or a criterion; what stays is a `D#` of this epic. When a deferred item is done, its cell becomes `done in E0N`, and it leaves the list.
+
 ## 3. Parallel waves
 
 At the start of an epic (or a large feature), plan before implementing:
@@ -200,6 +208,7 @@ A deployed app gets a named version: tag `vX.Y.Z` on the commit that is deployed
   ```
 
   Security fixes are named by their effect ("invite links can be regenerated"), never by how the weakness was exploited (same rule as the `security-audit` summary, §7). No personal data, private domains or internal IPs (`check-sensitive` reads the notes too).
+- **Nothing open goes out unnoticed**: before proposing a release, `python3 scripts/epic-status.py --unclosed` lists the epics with finished work that are still open, their unfinished stories and the reviews left pending. If it lists something the release contains, tell the user before asking for the order to deploy, with what is missing; they decide whether to close it first. If it goes out anyway, the notes of the epic say what was pending. It warns, it does not block.
 - **When**: the tag is created and pushed only with the order to deploy (pushing it publishes). The draft notes travel in the epic report until then.
 - **Publishing is deploying** (self-hosted server): the server follows the latest `X.Y.Z` image of each app on its own (e.g. a cron that asks the registry), so deploying a new version needs nothing outside the app's repo: the tag is the order. The server's repo only records the exceptions: a pinned version to hold back or roll back, written there by hand. The release workflow tags the images in a fixed order and the server watches the last one, so it never sees a half-published version.
 - **Scaffold**: a `release` workflow triggered by `v*` tags that publishes the images as `X.Y.Z` and creates the release with the notes file (`internal_docs/Releases/vX.Y.Z.md` in the repo; without it, notes generated from the commits). Template: `templates/workflows/release.yml`, copied to `.github/workflows/`. It does not rebuild: it names the `sha-<commit>` images that CI already built and tested on the main branch, checks they all exist before tagging any, tags them in order (the server watches the last one) and, with `VERSION_FILE`, refuses a tag that does not match the version shown in the app.
